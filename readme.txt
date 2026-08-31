@@ -1,16 +1,17 @@
 === Automated Related Posts by Tags | inventivo ===
 Contributors: inventivogermany
 Plugin Name:  Automated Related Posts by Tags | inventivo
-Plugin URI:   https://www.inventivo.de/wordpress-agentur/wordpress-plugins
+Plugin URI:   https://www.inventivo.de/webseiten/wordpress-plugins
 Description:  Display related posts by tag in an automated manner
-Version:      1.0.0
+Version:      1.0.4
 Author:       Nils Harder
 Author URI:   https://www.inventivo.de
-Tags: related posts
-Requires at least: 3.0
-Tested up to: 5.2.2
-Stable tag: 1.0.0
-Text Domain: inventivo-relatedpostsbytag
+Tags: related posts, tags, related, post tags
+Requires at least: 5.0
+Requires PHP: 7.4
+Tested up to: 7.1
+Stable tag: 1.0.4
+Text Domain: inventivo-relatedpostsbytags
 Domain Path: /languages
 License:      GPL2
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,7 +29,7 @@ Visit our <a href="https://www.inventivo.de">Website</a> in order to see the plu
 Inventivo WordPress plugins are small and simple:
 - Responsive - fits to all screens
 - Easy configuration
-- Lighweight code
+- Lightweight code
 
 Get your copy of the "Automated Related Posts by Tags" Plugin now!
 
@@ -52,4 +53,6 @@ Use WordPress' Add New Plugin feature, searching "Automated Related Posts by Tag
 
 
 == Changelog ==
+
+1.0.4 Tested with WordPress 7.1 on PHP 7.4, 8.3 and 8.4. Fixed the version mismatch between the plugin header and the readme. Removed an undefined variable warning, escaped the link and the title in the related posts list, removed a leftover debug method that could end the request, and enabled translation loading on init. Dismissing the admin notice now requires a valid nonce, which closes a request forgery gap without locking out editors and authors. Calling the shortcode without attributes now falls back to the current post instead of raising a PHP 8 warning. Replaced the deprecated jQuery resize() shorthand. The admin notice now links to a page that exists again, and its stylesheet uses a plugin specific handle so it no longer collides with our other plugins.
 

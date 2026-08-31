@@ -1,15 +1,16 @@
 <?php /*
 Contributors:   inventivogermany
 Plugin Name:    Related Posts by Tags | inventivo
-Plugin URI:     https://www.inventivo.de/wordpress-agentur/wordpress-plugins
+Plugin URI:     https://www.inventivo.de/webseiten/wordpress-plugins
 Description:    Display Related posts by tag
-Version:        1.0.0
+Version:        1.0.4
 Author:         Nils Harder
 Author URI:     https://www.inventivo.de
-Tags: related posts by tag
-Requires at least: 3.0
-Tested up to:   5.2.2
-Stable tag:     1.0.0
+Tags: related posts, tags, related, post tags
+Requires at least: 5.0
+Requires PHP: 7.4
+Tested up to:   7.1
+Stable tag:     1.0.4
 Text Domain: inventivo-relatedpostsbytags
 Domain Path: /languages
 License:      GPL2
@@ -40,8 +41,13 @@ class InventivoRelatedPosts
     {
 		add_action('wp_enqueue_scripts', array($this,'register_js'));
 		add_shortcode('related', array($this,'display_related'));
+		add_action('init', array($this, 'load_textdomain'));
 		add_action('init', array($this,'register_css'));
 		add_action('wp_footer', array($this,'print_css'));
+        add_action('admin_notices', array($this, 'admin_notice_get_pro'));
+        add_action('admin_enqueue_scripts', array($this, 'inv_admin_style'));
+        add_action( 'admin_init', array($this, 'notice_dismissed') );
+        register_deactivation_hook( __FILE__, array($this, 'plugin_deactivate') );
 	}
 
 	function get_related_data( $post_id, $number_posts = 6, $taxonomy = 'post_tag', $post_type = 'post' )
@@ -94,6 +100,18 @@ class InventivoRelatedPosts
 		global $load_css;
 		$load_css = true;
 
+		$atts = shortcode_atts(
+			array(
+				'postid' => get_the_ID(),
+			),
+			$atts,
+			'related'
+		);
+
+		if ( ! $atts['postid'] ) {
+			return '';
+		}
+
 		$number_posts = 6;
 		$taxonomy = 'post_tag';
 		$post_type = 'post';
@@ -119,7 +137,7 @@ class InventivoRelatedPosts
 			'posts_per_page' => min( array(count($post_ids), 6)),
 			'related_title' => 'Related Posts'
 		);
-		$options = wp_parse_args( $args, $defaults );
+		$options = wp_parse_args( isset( $args ) ? $args : array(), $defaults );
 
 		$related_posts = new WP_Query( $options );
 
@@ -155,9 +173,9 @@ class InventivoRelatedPosts
 							<span class="project <?php $project_slug;?> right-seperator"><?php $project;?></span>
 							<span class="date"><?php the_time('M j, Y'); ?></span>*/ ?>
 						</div>
-						<a class="related-post equal" href="<?php echo $permalink; ?>">
-							<?php echo $image; ?>
-							<span class="h2"><?php echo $title ?></span>
+						<a class="related-post equal" href="<?php echo esc_url( $permalink ); ?>">
+							<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Ausgabe von get_the_post_thumbnail(), bereits vom Core escaped ?>
+							<span class="h2"><?php echo esc_html( $title ); ?></span>
 						</a>
 					</div>
 				<?php }
@@ -197,23 +215,62 @@ class InventivoRelatedPosts
 		load_plugin_textdomain( 'inventivo-relatedpostsbytags', false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
 	}
 
-	public function my_i18n_debug()
+    public function admin_notice_get_pro() {
+        $user_id = get_current_user_id();
+        if (!get_user_meta( $user_id, 'inv_notice_dismissed')) {
+            echo '<div class="notice notice-success is-dismissible">
+                <div class="hreflang-x-default-tag-for-wpml-inventivo-wrapper">
+                    <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
+                        <a href="https://www.inventivo.de/webseiten/wordpress-plugins" target="_blank">
+                            <img src="' . esc_url( plugins_url( 'admin/images/icon-256x256-1.png', __FILE__ ) ) . '" />
+                        </a>
+                    </div>
+                    <div class="hreflang-x-default-tag-for-wpml-inventivo-element">
+                        <h2>More free WordPress plugins</h2>
+                        <p><strong>Thanks for using this plugin.</strong><br />
+                        We build small and focused WordPress plugins and publish them for free.<br />
+                        </p>
+                        <p>
+                            <a class="wp-core-ui button" target="_blank" href="https://www.inventivo.de/webseiten/wordpress-plugins" style="color: #FFFFFF; background: #A6CE38; border-color: #A6CE38">
+                            See all our plugins
+                            </a>
+                            <br /><br />
+                            <a href="' . esc_url( wp_nonce_url( add_query_arg( 'inv-notice-dismissed', '1' ), 'inv_notice_dismiss' ) ) . '" style="color: #AAAAAA;">Dismiss</a>
+                        </p>
+                    </div>
+                </div>
+            </div>';
+        }
+    }
+
+    public function inv_admin_style() {
+        wp_enqueue_style('inventivo-relatedpostsbytags-admin-styles', plugins_url('admin/css/admin-styles.css', __FILE__));
+    }
+
+    public function notice_dismissed()
     {
+        if ( ! isset( $_GET['inv-notice-dismissed'] ) ) {
+            return;
+        }
 
-		$loaded=load_plugin_textdomain( 'inventivo-relatedpostsbytags', false, dirname( plugin_basename( __FILE__ ) ) . '/languages');
+        if ( ! current_user_can( 'read' ) ) {
+            return;
+        }
 
-		if ( ! $loaded ){
-			echo "<hr/>";
-			echo "Error: the mo file was not found! ";
-			exit();
-		}else{
-			echo "<hr/><strong>Debug info</strong>:<br/>";
-			//echo "WPLANG: ". WPLANG;
-			echo "<br/>";
-			echo "translate test: ". __('Related posts by tags | inventivo','relatedposts');
-			exit();
-		}
-	}
+        $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+
+        if ( ! wp_verify_nonce( $nonce, 'inv_notice_dismiss' ) ) {
+            return;
+        }
+
+        add_user_meta( get_current_user_id(), 'inv_notice_dismissed', 'true', true );
+    }
+
+    public function plugin_deactivate()
+    {
+        $user_id = get_current_user_id();
+        delete_user_meta($user_id, 'inv_notice_dismissed');
+    }
 }
 
 if ( !is_admin() ) {

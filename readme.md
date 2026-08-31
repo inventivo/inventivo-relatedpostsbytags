@@ -5,12 +5,12 @@
 This plugin generates related posts for your articles using an automated gathering of related posts by the tags defined in your article.
 Just install it, place the shortcode in your content ([related]) or template (do_shortcode('[related]')) and the related posts for your article are displayed.
 
-Visit our <a href="https://www.inventivo.de/wordpress-agentur/wordpress-plugins"> website</a> in order to get more free WordPress plugins.
+Visit our <a href="https://www.inventivo.de/webseiten/wordpress-plugins"> website</a> in order to get more free WordPress plugins.
 
 **Small and simple:**
 * Responsive - fits to all screens
 * Easy configuration
-* Lighweight code
+* Lightweight code
 
 **Get your copy of the "Automated Related Posts by Tags" Plugin now!**
 
@@ -20,7 +20,7 @@ Visit our <a href="https://www.inventivo.de/wordpress-agentur/wordpress-plugins"
 ### Prerequisites
 
 * WordPress 3.0 and later
-* Tested up to: 5.2.2 
+* Tested up to: 5.7.1 
 
 ### Installing
 

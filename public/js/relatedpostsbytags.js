@@ -5,7 +5,7 @@ jQuery( document ).ready(function() {
 
     if(jQuery('.equal').length) {
         equalHeight('.equal');
-        jQuery(window).resize(function () {
+        jQuery(window).on('resize', function () {
             equalHeight('.equal');
         });
     }
