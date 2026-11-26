@@ -9,7 +9,7 @@ Author URI:   https://www.inventivo.de
 Tags: related posts, tags, related, post tags
 Requires at least: 5.0
 Requires PHP: 7.4
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.0.4
 Text Domain: inventivo-relatedpostsbytags
 Domain Path: /languages
