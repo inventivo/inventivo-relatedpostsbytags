@@ -3,14 +3,14 @@ Contributors: inventivogermany
 Plugin Name:  Automated Related Posts by Tags | inventivo
 Plugin URI:   https://www.inventivo.de/webseiten/wordpress-plugins
 Description:  Display related posts by tag in an automated manner
-Version:      1.0.4
+Version:      1.0.5
 Author:       Nils Harder
 Author URI:   https://www.inventivo.de
 Tags: related posts, tags, related, post tags
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Text Domain: inventivo-relatedpostsbytags
 Domain Path: /languages
 License:      GPL2
@@ -54,5 +54,6 @@ Use WordPress' Add New Plugin feature, searching "Automated Related Posts by Tag
 
 == Changelog ==
 
+1.0.5 Drafts, trashed posts and password protected posts no longer take up places in the list, and password protected posts are no longer shown. Sticky posts are only listed if they are related. Images are loaded in the medium_large size instead of the full size.
 1.0.4 Tested with WordPress 7.1 on PHP 7.4, 8.3 and 8.4. Fixed the version mismatch between the plugin header and the readme. Removed an undefined variable warning, escaped the link and the title in the related posts list, removed a leftover debug method that could end the request, and enabled translation loading on init. Calling the shortcode without attributes now falls back to the current post instead of raising a PHP 8 warning. Replaced the deprecated jQuery resize() shorthand. This plugin only loads in the frontend, so it shows no admin notice at all; the notice code it still carries was hardened along with the other plugins.
 

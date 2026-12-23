@@ -3,13 +3,13 @@ Contributors:   inventivogermany
 Plugin Name:    Related Posts by Tags | inventivo
 Plugin URI:     https://www.inventivo.de/webseiten/wordpress-plugins
 Description:    Display Related posts by tag
-Version:        1.0.4
+Version:        1.0.5
 Author:         Nils Harder
 Author URI:     https://www.inventivo.de
 Tags: related posts, tags, related, post tags
 Requires at least: 5.0
 Requires PHP: 7.4
-Stable tag:     1.0.4
+Stable tag:     1.0.5
 Text Domain: inventivo-relatedpostsbytags
 Domain Path: /languages
 License:      GPL2
@@ -58,7 +58,7 @@ class InventivoRelatedPosts
 		if($number_posts > 0) {
 			$limit = ' LIMIT '.$number_posts;
 		} else {
-			$limit = ' LIMIT ';
+			$limit = '';
 		}
 
 		$related_posts_records = $wpdb->get_results(
@@ -72,6 +72,8 @@ class InventivoRelatedPosts
             tr2.object_id = %d
             AND tt.taxonomy = %s
             AND p.post_type = %s
+            AND p.post_status = 'publish'
+            AND p.post_password = ''
          GROUP BY tr.object_id
          HAVING tr.object_id != %d
          ORDER BY common_tax_count DESC" . $limit,
@@ -133,6 +135,7 @@ class InventivoRelatedPosts
 			'orderby' => 'post__in',
 			'post_type' => array('post'),
 			'post_status' => 'publish',
+			'ignore_sticky_posts' => true, // Otherwise sticky posts are added, related or not.
 			'posts_per_page' => min( array(count($post_ids), 6)),
 			'related_title' => 'Related Posts'
 		);
@@ -153,7 +156,7 @@ class InventivoRelatedPosts
 					$related_posts->the_post();
 					$title = get_the_title();
 					$permalink = get_the_permalink();
-					$image = get_the_post_thumbnail( get_the_id(), 'middle', array('alt' => $title, 'title' => $title) );
+					$image = get_the_post_thumbnail( get_the_id(), 'medium_large', array('alt' => $title, 'title' => $title) );
 					?>
 					<div class="col-md-4">
 						<div class="meta">
